@@ -11,15 +11,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Install deps + Accept Licenses
+      - name: Install deps + Fix sdkmanager path
         run: |
           pip install buildozer==1.5.0 cython==0.29.36
           sudo apt update
           sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH
+          sudo mkdir -p /usr/local/lib/android/sdk/tools/bin
+          sudo ln -sf /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager /usr/local/lib/android/sdk/tools/bin/sdkmanager
+          sudo ln -sf /usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager /usr/local/lib/android/sdk/tools/bin/avdmanager
+          ls -l /usr/local/lib/android/sdk/tools/bin/
           yes | sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses
           yes | sdkmanager --sdk_root=/usr/local/lib/android/sdk "build-tools;33.0.2" "platform-tools" "platforms;android-33"
-          ls /usr/local/lib/android/sdk/build-tools/
       - name: Build
         run: buildozer -v android debug
       - name: Upload APK
